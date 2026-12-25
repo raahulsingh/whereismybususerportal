@@ -1,5 +1,5 @@
 
-const BASE_URL = 'https://where-is-my-bus-backend-ox7r.onrender.com';
+const BASE_URL = 'http://13.201.137.211:8080';
 
 export const getApiUrl = (path) => {
   // Ensure path starts with /
