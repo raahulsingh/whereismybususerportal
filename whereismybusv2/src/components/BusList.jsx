@@ -1,35 +1,17 @@
-import { fmtDate, fmt, duration } from "../utils/bookingUtils";
+import { fmtDate , fmt, duration} from "../utils/bookingUtils";
 // ── Step 2: Bus Results ──────────────────────────────────────────
 
 
 export default function BusList({ results, searchInfo, onSelect }) {
-  // ── Frontend cutoff logic (IST) ──
-  const nowStr = new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" });
-  const now = new Date(nowStr);
-
-  const filteredResults = (results || []).filter(bus => {
-    if (!bus.tripStartTime) return true; // Safety fallback
-    const tripStart = new Date(bus.tripStartTime.replace(' ', 'T'));
-    // Cutoff = tripStart - 5 minutes
-    const cutoff = new Date(tripStart.getTime() - (5 * 60 * 1000));
-    return now < cutoff;
-  });
-
-  if (!filteredResults || filteredResults.length === 0) {
-    const isFiltered = results && results.length > 0;
-    return (
-      <div style={{ textAlign: 'center', padding: 40, color: '#94a3b8', fontSize: 16 }}>
-        {isFiltered ? "🕒 Booking closed for all buses on this route today." : "😔 No buses found on this route."}
-      </div>
-    );
-  }
+  if (!results || results.length === 0)
+    return <div style={{ textAlign: 'center', padding: 40, color: '#94a3b8', fontSize: 16 }}>😔 No buses found on this route.</div>;
 
   return (
     <div style={{ maxWidth: 700, margin: '24px auto' }}>
       <div style={{ fontSize: 14, color: '#64748b', marginBottom: 12 }}>
-        <strong>{filteredResults.length} buses</strong> found — {searchInfo.from} → {searchInfo.to} · {searchInfo.date ? fmtDate(searchInfo.date) : ''}
+        <strong>{results.length} buses</strong> found — {searchInfo.from} → {searchInfo.to} · {fmtDate(searchInfo.date)}
       </div>
-      {filteredResults.map((bus, i) => {
+      {results.map((bus, i) => {
         const hasSleeperPrice = bus.sleeperPrice && Number(bus.sleeperPrice) !== Number(bus.price);
         return (
           <div key={i} onClick={() => onSelect(bus)} style={{
@@ -42,17 +24,8 @@ export default function BusList({ results, searchInfo, onSelect }) {
           >
             <div className="trip-card-row mobile-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ fontWeight: 700, fontSize: 17, color: '#1e293b' }}>🚌 {bus.busName || 'Express Bus'}</div>
-                  <span style={{ 
-                    background: '#f1f5f9', color: '#64748b', fontSize: 11, 
-                    fontWeight: 700, padding: '2px 6px', borderRadius: 4,
-                    border: '1px solid #e2e8f0'
-                  }}> {bus.busCode}</span>
-                </div>
-                <div style={{ fontSize: 13, color: '#2563eb', fontWeight: 600, marginTop: 2 }}>
-                  {bus.fromStopName} <span style={{ color: '#94a3b8', margin: '0 4px' }}>→</span> {bus.toStopName}
-                </div>
+                <div style={{ fontWeight: 700, fontSize: 17 }}>🚌 {bus.busCode}</div>
+                <div style={{ fontSize: 13, color: '#64748b' }}>{bus.routeName}</div>
               </div>
               <div style={{ textAlign: 'right' }}>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'baseline' }}>

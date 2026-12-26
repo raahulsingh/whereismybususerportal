@@ -23,7 +23,6 @@ export default function BookingPage({ user, onRequestLogin }) {
   const [paymentSeats, setPaymentSeats] = useState([]);
   const [paymentPassengers, setPaymentPassengers] = useState([]);
   const [bookingError, setBookingError] = useState('');
-  const [resetKey, setResetKey] = useState(0);
 
   // Determine protection based on path
   const currentPath = location.pathname.split('/').pop() || 'search';
@@ -58,17 +57,14 @@ export default function BookingPage({ user, onRequestLogin }) {
   };
 
   // Called after payment succeeds — now actually book via API
-  const handlePaymentSuccess = async (paymentId) => {
+  const handlePaymentSuccess = async () => {
     setBookingError('');
     const refs = [];
     try {
       for (const p of paymentPassengers) {
         const res = await fetch(getApiUrl('/api/booking/book'), {
           method: 'POST',
-          headers: { 
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('bus_token')}`
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             tripId: selectedTrip.tripId,
             seatNo: p.seatNo,
@@ -96,9 +92,8 @@ export default function BookingPage({ user, onRequestLogin }) {
       setConfirmedSeats(paymentSeats);
       setConfirmedPassengers(paymentPassengers);
       navigate('/book/confirmed');
-    } catch (e) {
-      console.error('Booking Error:', e);
-      setBookingError(`Booking failed after payment (ID: ${paymentId || 'N/A'}). Please contact support with this ID.`);
+    } catch {
+      setBookingError('Booking failed after payment. Contact support.');
       navigate('/book/seats');
     }
   };
@@ -107,22 +102,18 @@ export default function BookingPage({ user, onRequestLogin }) {
     setConfirmedData({ ...data, trip });
     setConfirmedSeats(seats);
     setConfirmedPassengers(passengers);
-
     navigate('/book/confirmed');
   };
 
   const handleBookMore = () => {
-    setConfirmedData(null); setConfirmedSeats([]); setConfirmedPassengers([]);
-    setPaymentSeats([]); setPaymentPassengers([]);
-    setResetKey(k => k + 1);
     navigate('/book/seats');
+    setConfirmedData(null); setConfirmedSeats([]); setConfirmedPassengers([]);
   };
 
   const reset = () => {
     navigate('/book/search'); setResults([]); setSelectedTrip(null);
     setConfirmedData(null); setConfirmedSeats([]); setConfirmedPassengers([]);
     setPaymentSeats([]); setPaymentPassengers([]); setBookingError('');
-    setResetKey(k => k + 1);
   };
 
   return (
@@ -157,11 +148,10 @@ export default function BookingPage({ user, onRequestLogin }) {
 
       <Routes>
         <Route path="/" element={<Navigate to="search" replace />} />
-        <Route path="search" element={<SearchSection onResults={handleResults} searchInfo={searchInfo} />} />
+        <Route path="search" element={<SearchSection onResults={handleResults} />} />
         <Route path="results" element={<BusList results={results} searchInfo={searchInfo} onSelect={handleSelect} />} />
         <Route path="seats" element={
           <SeatLayout
-            key={resetKey}
             trip={selectedTrip}
             searchInfo={searchInfo}
             user={user}
@@ -175,7 +165,6 @@ export default function BookingPage({ user, onRequestLogin }) {
             searchInfo={searchInfo}
             seats={paymentSeats}
             passengers={paymentPassengers}
-            user={user}
             onPaymentSuccess={handlePaymentSuccess}
             onBack={() => navigate('/book/seats')}
           />

@@ -23,16 +23,20 @@ export default function AppHeader({ user, onLogout, onShowAuth }) {
 
   return (
     <header className="app-header">
-      <div className="app-header-inner">
+      <div
+        className="app-header-inner"
+        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}
+      >
         {/* Logo + Title */}
-        <div className="app-logo-group">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <img
             src={icon}
             alt="Bus Logo"
-            className="app-logo-img"
+            className="app-logo"
+            style={{ height: 64, objectFit: 'contain' }}
           />
-          <span className="app-title">
-            Where is my <span>Bus</span>
+          <span className="app-title" style={{ fontSize: '1.4rem', fontWeight: 800, marginLeft: 4 }}>
+            Where is my <span style={{ color: '#2563eb' }}>Bus</span>
           </span>
         </div>
 

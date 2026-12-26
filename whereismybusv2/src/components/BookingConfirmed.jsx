@@ -3,27 +3,9 @@ import { fmtDate, fmt } from "../utils/bookingUtils";
 
 // ── Step 4: Booking Confirmed ────────────────────────────────────
 export default function BookingConfirmed({ bookingData, trip, seats, passengers, onDone, onBookMore, searchInfo }) {
-  // Guard: if state was lost (e.g., page refresh), show fallback
-  if (!bookingData || !trip || !passengers || passengers.length === 0) {
-    return (
-      <div style={{ maxWidth: 500, margin: '60px auto', textAlign: 'center', background: '#fff', borderRadius: 16, padding: '48px 32px', boxShadow: '0 4px 24px rgba(0,0,0,0.08)' }}>
-        <div style={{ fontSize: 52, marginBottom: 16 }}>✅</div>
-        <div style={{ fontSize: 22, fontWeight: 800, color: '#16a34a', marginBottom: 8 }}>Booking Confirmed!</div>
-        <div style={{ fontSize: 14, color: '#64748b', marginBottom: 24 }}>Your ticket has been booked successfully. You can view your bookings from the home page.</div>
-        <button onClick={() => window.location.href = '/'} style={{
-          padding: '14px 28px', background: '#2563eb', color: '#fff', border: 'none',
-          borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: 'pointer',
-          boxShadow: '0 4px 16px rgba(37,99,235,0.2)'
-        }}>
-          Go to Home
-        </button>
-      </div>
-    );
-  }
-
   const totalAmount = Array.isArray(seats) && seats.length > 0 && typeof seats[0] === 'object'
     ? seats.reduce((sum, s) => sum + (s.price || Number(trip.price)), 0)
-    : (seats || []).length * Number(trip.price);
+    : seats.length * Number(trip.price);
   const printRef = React.useRef(null);
 
   const handlePrint = () => {
@@ -58,7 +40,7 @@ export default function BookingConfirmed({ bookingData, trip, seats, passengers,
           </div>
           <div class="row"><span class="label">Passenger</span><span class="value">${p.name}</span></div>
           ${p.age ? `<div class="row"><span class="label">Age</span><span class="value">${p.age}</span></div>` : ''}
-          <div class="row"><span class="label">Bus</span><span class="value">${trip.busName || trip.busCode} ${trip.busPlate ? '(' + trip.busPlate + ')' : ''}</span></div>
+          <div class="row"><span class="label">Bus</span><span class="value">${trip.busCode}</span></div>
           <div class="row"><span class="label">Route</span><span class="value">${trip.fromStopName} → ${trip.toStopName}</span></div>
           <div class="row"><span class="label">Departure</span><span class="value">${fmt(trip.fromTime)}</span></div>
           <div class="row"><span class="label">Amount</span><span class="value" style="color:#16a34a">₹${(Array.isArray(seats) && seats[i] && typeof seats[i] === 'object') ? seats[i].price.toFixed(0) : Number(trip.price).toFixed(0)}</span></div>
@@ -84,7 +66,7 @@ export default function BookingConfirmed({ bookingData, trip, seats, passengers,
 
     let message = `🚌 *Where is my Bus - Ticket Confirmed* ✅\n\n`;
     message += `*Route:* ${trip.fromStopName} \u2794 ${trip.toStopName}\n`;
-    message += `*Bus:* ${trip.busName || trip.busCode} ${trip.busPlate ? '(' + trip.busPlate + ')' : ''}\n`;
+    message += `*Bus:* ${trip.busCode}\n`;
     message += `*Date:* ${fmtDate(searchInfo?.date)}\n`;
     message += `*Time:* ${fmt(trip.fromTime)}\n\n`;
 
@@ -129,7 +111,7 @@ export default function BookingConfirmed({ bookingData, trip, seats, passengers,
                 <span style={{ color: '#64748b' }}>Passenger</span><strong>{p.name}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#64748b' }}>Bus</span><strong>{trip.busName || trip.busCode} {trip.busPlate ? `(${trip.busPlate})` : ''}</strong>
+                <span style={{ color: '#64748b' }}>Bus</span><strong>{trip.busCode}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: '#64748b' }}>Route</span>

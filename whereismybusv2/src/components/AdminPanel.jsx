@@ -86,7 +86,7 @@ function StopTimesModal({ tripId, tripInfo, onClose }) {
   const fmt = dt => {
     if (!dt) return "—";
     const d = new Date(dt);
-    return isNaN(d) ? dt : d.toLocaleTimeString('en-IN', { hour: "2-digit", minute: "2-digit", hour12: true });
+    return isNaN(d) ? dt : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
 
   return (
@@ -320,8 +320,8 @@ export default function AdminPanel() {
   };
 
   const addBulkTrips = async () => {
-    if (!selectedRoute || !bulkTripForm.busId || !bulkTripForm.startDate || !bulkTripForm.endDate || !bulkTripForm.time) { 
-      alert("Please fill all fields for bulk add."); return; 
+    if (!selectedRoute || !bulkTripForm.busId || !bulkTripForm.startDate || !bulkTripForm.endDate || !bulkTripForm.time) {
+      alert("Please fill all fields for bulk add."); return;
     }
     const res = await fetch(getApiUrl(`/api/admin/routes/${selectedRoute}/trips/bulk`), {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -374,7 +374,7 @@ export default function AdminPanel() {
     if (!dt) return "—";
     const d = new Date(dt);
     return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
-      + " " + d.toLocaleTimeString('en-IN', { hour: "2-digit", minute: "2-digit", hour12: true });
+      + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
 
   // Today's date string for highlighting

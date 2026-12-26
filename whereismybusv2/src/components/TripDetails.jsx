@@ -6,31 +6,23 @@ function fmt(t) {
   if (!t) return '—';
   const d = new Date(t);
   if (isNaN(d)) return t;
-  return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
 function timeAgo(ts) {
   if (!ts) return '';
-  // Backend stores UTC timestamps without 'Z' suffix — JS would treat as local time
-  let utcTs = ts;
-  if (typeof ts === 'string' && !ts.endsWith('Z') && !ts.includes('+')) {
-    utcTs = ts.replace(' ', 'T') + 'Z';
-  }
-  const mins = Math.round((Date.now() - new Date(utcTs)) / 60000);
+  const mins = Math.round((Date.now() - new Date(ts)) / 60000);
   if (mins <= 1) return 'Updated just now';
   if (mins < 60) return `Updated ${mins}m ago`;
   return `Updated ${Math.round(mins / 60)}h ago`;
 }
 
-// Returns delay info for a stop based on its scheduled arrival vs a reference time
-// referenceTime: use lastPingAt for current/passed stops, Date.now() for future stops
-function getDelayInfo(arrivalTime, referenceTime) {
+// Returns delay info for a stop based on its scheduled arrival vs NOW
+function getDelayInfo(arrivalTime) {
   if (!arrivalTime) return null;
   const scheduled = new Date(arrivalTime);
   if (isNaN(scheduled)) return null;
-  const ref = referenceTime ? new Date(referenceTime) : new Date();
-  if (isNaN(ref)) return null;
-  const diffMin = Math.floor((ref - scheduled) / 60000);
+  const diffMin = Math.floor((Date.now() - scheduled) / 60000);
   if (diffMin > 0) return { type: 'late', min: diffMin };
   if (diffMin < 0) return { type: 'early', min: Math.abs(diffMin) };
   return { type: 'ontime', min: 0 };
@@ -189,7 +181,7 @@ export default function TripDetails({ details: initialDetails, travelDate }) {
   const isUsingFallbackLoc = !busState && !!fallbackBusLoc && !!busLat;
 
   // If backend returns busState for THIS trip, bus is active.
-  // If not, follow scheduled departure window. 
+  // If not, follow scheduled departure window.
   // We do NOT let fallback GPS for other trips force this trip into 'active' status.
   const tripStatus = (busState) ? 'active' : scheduledTripStatus;
 
@@ -199,14 +191,7 @@ export default function TripDetails({ details: initialDetails, travelDate }) {
       {/* Header */}
       <div className="trip-details-header">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div className="trip-bus-code" style={{ fontSize: 22 }}>{details.busName || 'Express Bus'}</div>
-            <span style={{ 
-              background: '#f1f5f9', color: '#64748b', fontSize: 12, 
-              fontWeight: 700, padding: '3px 8px', borderRadius: 6,
-              border: '1px solid #e2e8f0', marginTop: 4
-            }}>{busCode}</span>
-          </div>
+          <div className="trip-bus-code">{busCode}</div>
           <div className="trip-route-name">{routeName}</div>
         </div>
         <div className="trip-bus-location">
@@ -312,38 +297,10 @@ export default function TripDetails({ details: initialDetails, travelDate }) {
           }
 
           if (isActiveDay && !isPassed) {
-            const isLastStop = i === stops.length - 1;
-            const busAtOrPastThisStop = currentSeq != null && s.seq <= currentSeq;
+            const delayInfo = getDelayInfo(s.departureTime || s.arrivalTime);
 
-            // If bus has reached the LAST stop (destination) — show "Arrived", no delay
-            if (isLastStop && busAtOrPastThisStop && busState) {
-              badge = (
-                <div style={{
-                  marginTop: 3, display: 'inline-block',
-                  background: '#f0fdf4', color: '#166534',
-                  border: '1px solid #86efac', borderRadius: 6,
-                  padding: '2px 8px', fontSize: 11, fontWeight: 600,
-                }}>
-                  ✅ Arrived
-                </div>
-              );
-            } else if (busState) {
-              // For current stop or future stops with live bus state:
-              // Use lastPingAt as reference for the CURRENT stop (freeze delay)
-              // Use Date.now() for future stops
-              let refTime;
-              if (isCurrent && busState?.lastPingAt) {
-                // Freeze delay at the time of last GPS ping for the current stop
-                let pingTs = busState.lastPingAt;
-                if (typeof pingTs === 'string' && !pingTs.endsWith('Z') && !pingTs.includes('+')) {
-                  pingTs = pingTs.replace(' ', 'T') + 'Z';
-                }
-                refTime = pingTs;
-              } else {
-                refTime = undefined; // uses Date.now() for future stops
-              }
-              const delayInfo = getDelayInfo(s.departureTime || s.arrivalTime, refTime);
-
+            if (busState) {
+              // ✅ Bus location confirmed (live active trip) — show actual delay
               if (delayInfo?.type === 'late') {
                 badge = (
                   <div style={{
@@ -368,7 +325,7 @@ export default function TripDetails({ details: initialDetails, travelDate }) {
                 );
               }
             } else if (i === firstUnpassedIdx || firstUnpassedIdx === -1) {
-              const delayInfo = getDelayInfo(s.departureTime || s.arrivalTime);
+              // ✅ No live bus state for this trip — show "Waiting for update" ONLY on the first un-passed stop
               if (delayInfo?.type === 'late') {
                 badge = (
                   <div style={{

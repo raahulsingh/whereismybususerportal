@@ -11,7 +11,6 @@ import BookingPage   from './components/BookingPage';
 import AuthForm      from './components/AuthForm';
 import UserDashboard from './components/UserDashboard';
 import SupportPage   from './components/SupportPage';
-import BottomNav     from './components/BottomNav';
 
 // Hooks
 import { useAuth }             from './hooks/useAuth';
@@ -42,7 +41,7 @@ function App() {
 
   // Custom hooks
   const { allStops, loadingStops, error: stopsError } = useStops();
-  const { user, setUser } = useAuth();
+  const { user, setUser, loading: authLoading } = useAuth();
 
   // Derived error
   const error = stopsError || searchError;
@@ -81,17 +80,20 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({ fromStopName: fromStop.name, toStopName: toStop.name, departureTime: date, date }),
       });
+      if (!res.ok) {
+        setSearchError(`Bus search failed (HTTP ${res.status})`);
+        return;
+      }
       const data = await res.json();
 
       const routes = (data?.routeOptions || []).map(item => ({
         tripId:          item.tripId,
-        busCode:         item.busCode,
-        busName:         item.busName,
+        busName:         item.busCode,
         departureTime:   item.fromTime,
         arrivalTime:     item.toTime,
         duration:        calculateDuration(item.fromTime, item.toTime),
-        sourceStop:      item.sourceStop || item.fromStopName || fromStop.name,
-        destinationStop: item.destinationStop || item.toStopName || toStop.name,
+        sourceStop:      item.sourceStop,
+        destinationStop: item.destinationStop,
         travelDate:      item.travelDate || date,
       }));
 
@@ -171,9 +173,11 @@ function App() {
 
           {/* ── MY BOOKINGS (protected) ── */}
           <Route path="/my-bookings" element={
-            user
-              ? <UserDashboard />
-              : <Navigate to="/" replace state={{ openAuth: true }} />
+            authLoading
+              ? <div className="status-msg"><span className="spinner" /> Restoring your session…</div>
+              : user
+                ? <UserDashboard />
+                : <Navigate to="/" replace state={{ openAuth: true }} />
           } />
 
           {/* ── SUPPORT ── */}
@@ -192,8 +196,6 @@ function App() {
           onCancel={() => setShowAuth(false)}
         />
       )}
-
-      <BottomNav />
     </div>
   );
 }
