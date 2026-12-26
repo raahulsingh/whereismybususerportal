@@ -3,15 +3,28 @@ import { fmt } from "../utils/bookingUtils";
 import { getApiUrl } from "../apiConfig";
 
 // ── Step 3: Seat Layout ──────────────────────────────────────────
-export default function SeatLayout({ trip, searchInfo, onGoToPayment, user }) {
+export default function SeatLayout({
+  trip,
+  searchInfo,
+  onGoToPayment,
+  user,
+  initialSelectedSeats = [],
+  initialPassengers = [],
+  initialStep = 'seats',
+  onDraftChange,
+}) {
   const [layout, setLayout] = useState(null);
   const [booked, setBooked] = useState([]);
-  const [selected, setSelected] = useState([]); // Array of { seatNo, type, price }
+  const [selected, setSelected] = useState(() => initialSelectedSeats);
   const [loading, setLoading] = useState(true);
-  const [step, setStep] = useState('seats');
+  const [step, setStep] = useState(() => initialStep);
   const [error, setError] = useState('');
   const [viewDeck, setViewDeck] = useState('lower');
-  const [passengers, setPassengers] = useState([]);
+  const [passengers, setPassengers] = useState(() => initialPassengers);
+
+  useEffect(() => {
+    onDraftChange?.(selected, passengers, step);
+  }, [onDraftChange, selected, passengers, step]);
 
   const seatPrice = Number(trip.price);
   const sleeperPrice = trip.sleeperPrice ? Number(trip.sleeperPrice) : seatPrice * 1.5;
@@ -66,6 +79,8 @@ export default function SeatLayout({ trip, searchInfo, onGoToPayment, user }) {
     if (selected.length === 0) { setError('Select at least one seat'); return; }
     setError('');
     setPassengers(selected.map((seat, i) => {
+      const existingPassenger = passengers.find(p => p.seatNo === seat.seatNo);
+      if (existingPassenger) return existingPassenger;
       if (i === 0 && user) return { seatNo: seat.seatNo, name: user.name || '', age: user.age || '', gender: 'Male', phone: user.phone || '', email: user.email || '' };
       return { seatNo: seat.seatNo, name: '', age: '', gender: 'Male', phone: '', email: '' };
     }));
