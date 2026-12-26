@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { getApiUrl } from '../apiConfig';
 import TripMap from './TripMap';
 
@@ -63,25 +63,34 @@ function getTripStatus(tripStartTime) {
 
 const REFRESH_SEC = 30;
 
-export default function TripDetails({ details: initialDetails, travelDate }) {
-  if (!initialDetails) return null;
+export default function TripDetails({ details, travelDate }) {
+  if (!details) return null;
+  return (
+    <TripDetailsContent
+      key={`${details.tripId}-${travelDate || ''}`}
+      initialDetails={details}
+      travelDate={travelDate}
+    />
+  );
+}
 
-  const tripId = initialDetails?.tripId;
+function TripDetailsContent({ initialDetails, travelDate }) {
+  const tripId = initialDetails.tripId;
 
+  const [previousInitialDetails, setPreviousInitialDetails] = useState(initialDetails);
   const [details, setDetails] = useState(initialDetails);
-  const [lastRefresh, setLastRefresh] = useState(new Date());
   const [countdown, setCountdown] = useState(REFRESH_SEC);
   const [refreshing, setRefreshing] = useState(false);
   const [fallbackBusLoc, setFallbackBusLoc] = useState(null); // last known location from other trip
   const countdownRef = useRef(null);
   const fetchRef = useRef(null);
 
-  useEffect(() => {
+  if (initialDetails !== previousInitialDetails) {
+    setPreviousInitialDetails(initialDetails);
     setDetails(initialDetails);
     setCountdown(REFRESH_SEC);
-    setLastRefresh(new Date());
     setFallbackBusLoc(null);
-  }, [initialDetails]);
+  }
 
   const todayStr = (() => {
     const d = new Date();
@@ -102,7 +111,7 @@ export default function TripDetails({ details: initialDetails, travelDate }) {
 
   // Fetch last known bus location ONLY for active days — when busState is null but bus has location from other trip
   useEffect(() => {
-    if (!isActiveDay) { setFallbackBusLoc(null); return; }
+    if (!isActiveDay) return;
     if (details?.busState || !details?.hasBusStateForOtherTrip || !details?.busId) return;
     fetch(getApiUrl('/api/admin/bus-state'))
       .then(r => r.json())
@@ -117,27 +126,26 @@ export default function TripDetails({ details: initialDetails, travelDate }) {
       .catch(() => { });
   }, [isActiveDay, details?.busState, details?.hasBusStateForOtherTrip, details?.busId]);
 
-  const fetchLatest = async (id) => {
+  const fetchLatest = useCallback(async (id) => {
     if (!id) return;
     setRefreshing(true);
     try {
       const res = await fetch(getApiUrl(`/api/trips/${id}/details`));
       const data = await res.json();
       setDetails(data);
-      setLastRefresh(new Date());
     } catch (e) {
       console.warn('Auto-refresh failed:', e);
     } finally {
       setRefreshing(false);
       setCountdown(REFRESH_SEC);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (!tripId) return;
     fetchRef.current = setInterval(() => fetchLatest(tripId), REFRESH_SEC * 1000);
     return () => clearInterval(fetchRef.current);
-  }, [tripId]);
+  }, [tripId, fetchLatest]);
 
   useEffect(() => {
     countdownRef.current = setInterval(() => {

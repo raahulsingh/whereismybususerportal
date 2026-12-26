@@ -47,7 +47,7 @@ export default function BookingConfirmed({ bookingData, trip, seats, passengers,
         </div>
       `).join('')}
       <div class="total"><span>Total Paid</span><span class="amt">₹${totalAmount.toFixed(0)}</span></div>
-      <script>window.onload=function(){window.print();}<\/script>
+      <script>window.onload=function(){window.print();}</script>
       </body></html>
     `);
     printWin.document.close();
@@ -59,7 +59,7 @@ export default function BookingConfirmed({ bookingData, trip, seats, passengers,
       alert("No phone number found to share via WhatsApp.");
       return;
     }
-    let formattedPhone = phoneNumber.replace(/\\D/g, '');
+    let formattedPhone = phoneNumber.replace(/\D/g, '');
     if (formattedPhone.length === 10) {
       formattedPhone = '91' + formattedPhone;
     }

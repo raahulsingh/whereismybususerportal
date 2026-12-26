@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { getApiUrl } from '../apiConfig';
 
 function LoginGate({ onLogin }) {
@@ -90,28 +90,33 @@ export default function BookingAdmin() {
     transition: 'all 0.15s',
   });
 
-  const loadBookings = async (date) => {
+  const loadBookings = useCallback(async (date = '') => {
     setLoadingB(true);
-    const d = date !== undefined ? date : dateFilter;
+    const d = date;
     const url = d ? getApiUrl(`/api/booking/admin/bookings?date=${d}`) : getApiUrl('/api/booking/admin/bookings');
     try {
       const data = await fetch(url).then(r => r.json());
       setBookings(Array.isArray(data) ? data : []);
     } catch { setBookings([]); }
     finally { setLoadingB(false); }
-  };
+  }, []);
 
-  const loadPricing = async () => {
+  const loadPricing = useCallback(async () => {
     const data = await fetch(getApiUrl('/api/booking/admin/pricing')).then(r => r.json());
     setPricing(Array.isArray(data) ? data : []);
-  };
+  }, []);
 
-  useEffect(() => { if (authed) { loadBookings(''); loadPricing(); } }, [authed]);
+  useEffect(() => {
+    if (authed) {
+      loadBookings('');
+      loadPricing();
+    }
+  }, [authed, loadBookings, loadPricing]);
 
   const cancelBooking = async (id) => {
     if (!window.confirm('Cancel this booking?')) return;
     await fetch(getApiUrl(`/api/booking/admin/bookings/${id}/cancel`), { method: 'PUT' });
-    loadBookings();
+    loadBookings(dateFilter);
   };
 
   const savePrice = async (routeId) => {

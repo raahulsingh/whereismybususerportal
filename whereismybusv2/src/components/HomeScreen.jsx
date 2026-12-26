@@ -13,6 +13,7 @@ export default function HomeScreen({
 }) {
   const { results, searching, hasSearched, error: searchError } = searchState;
   const { details, travelDate, loading } = tripState;
+  const displayError = error || searchError;
 
   return (
     <div className="two-col">
@@ -39,10 +40,10 @@ export default function HomeScreen({
             <span className="spinner" /> Searching…
           </div>
         )}
-        {error && <div className="status-msg error">⚠ {error}</div>}
+        {displayError && <div className="status-msg error">⚠ {displayError}</div>}
 
         {/* Bus Results */}
-        {!searching && hasSearched && !error && <BusResults results={results} onSelectTrip={onSelectTrip} />}
+        {!searching && hasSearched && !displayError && <BusResults results={results} onSelectTrip={onSelectTrip} />}
       </div>
 
       <div className="right-panel">

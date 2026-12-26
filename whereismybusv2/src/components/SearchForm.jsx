@@ -1,16 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 
 function StopSelector({ label, allStops, value, onChange }) {
-  const [query, setQuery] = useState('');
+  const selectedStop = allStops.find(s => String(s.id) === String(value));
+  const [query, setQuery] = useState(() => selectedStop?.name || '');
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
-
-
-  const selectedStop = allStops.find(s => String(s.id) === String(value));
-
-  useEffect(() => {
-    setQuery(selectedStop ? selectedStop.name : '');
-  }, [value, allStops]);
 
   useEffect(() => {
     const handler = (e) => {
@@ -136,11 +130,11 @@ function SearchForm({ allStops, onSearch }) {
       <div className="search-card-title">Plan your journey</div>
       <form onSubmit={handleSubmit}>
         <div className="search-row">
-          <StopSelector label="From" allStops={allStops} value={sourceId} onChange={setSourceId} />
+          <StopSelector key={sourceId} label="From" allStops={allStops} value={sourceId} onChange={setSourceId} />
           <div className="stop-divider">
             <button type="button" className="swap-btn" onClick={handleSwap} title="Swap">⇄</button>
           </div>
-          <StopSelector label="To" allStops={allStops} value={destinationId} onChange={setDestinationId} />
+          <StopSelector key={destinationId} label="To" allStops={allStops} value={destinationId} onChange={setDestinationId} />
         </div>
 
         {/* ── Date Selector ── */}

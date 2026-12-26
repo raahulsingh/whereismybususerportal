@@ -3,14 +3,13 @@ import { fmt } from "../utils/bookingUtils";
 import { getApiUrl } from "../apiConfig";
 
 // ── Step 3: Seat Layout ──────────────────────────────────────────
-export default function SeatLayout({ trip, searchInfo, onSeatBooked, onGoToPayment, user }) {
+export default function SeatLayout({ trip, searchInfo, onGoToPayment, user }) {
   const [layout, setLayout] = useState(null);
   const [booked, setBooked] = useState([]);
   const [selected, setSelected] = useState([]); // Array of { seatNo, type, price }
   const [loading, setLoading] = useState(true);
   const [step, setStep] = useState('seats');
   const [error, setError] = useState('');
-  const [booking, setBooking] = useState(false);
   const [viewDeck, setViewDeck] = useState('lower');
   const [passengers, setPassengers] = useState([]);
 
@@ -45,7 +44,7 @@ export default function SeatLayout({ trip, searchInfo, onSeatBooked, onGoToPayme
       })
       .catch(() => { setLayout(generateLayout()); setBooked([]); })
       .finally(() => setLoading(false));
-  }, [trip.tripId]);
+  }, [trip.tripId, searchInfo.date, searchInfo.from, searchInfo.to]);
 
   const hasUpperDeck = layout ? layout.some(s => s.deck === 'upper') : false;
   const deckSeats = layout ? layout.filter(s => (s.deck || 'lower') === viewDeck) : [];
@@ -233,7 +232,7 @@ export default function SeatLayout({ trip, searchInfo, onSeatBooked, onGoToPayme
               }
             </div>
             <button className="mobile-w-100" onClick={goToPassenger} disabled={selected.length === 0} style={{
-              padding: '12px 24px', background: selected.length > 0 ? '#16a34a' : '#cbd5e1', color: '#fff',
+              background: selected.length > 0 ? '#16a34a' : '#cbd5e1', color: '#fff',
               border: 'none', borderRadius: 8, padding: '10px 22px',
               fontWeight: 700, cursor: selected.length > 0 ? 'pointer' : 'not-allowed', fontSize: 14
             }}>

@@ -98,13 +98,6 @@ export default function BookingPage({ user, onRequestLogin }) {
     }
   };
 
-  const handleBooked = (data, trip, seats, passengers) => {
-    setConfirmedData({ ...data, trip });
-    setConfirmedSeats(seats);
-    setConfirmedPassengers(passengers);
-    navigate('/book/confirmed');
-  };
-
   const handleBookMore = () => {
     navigate('/book/seats');
     setConfirmedData(null); setConfirmedSeats([]); setConfirmedPassengers([]);
@@ -155,7 +148,6 @@ export default function BookingPage({ user, onRequestLogin }) {
             trip={selectedTrip}
             searchInfo={searchInfo}
             user={user}
-            onSeatBooked={handleBooked}
             onGoToPayment={handleGoToPayment}
           />
         } />
