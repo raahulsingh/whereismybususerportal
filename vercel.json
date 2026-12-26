@@ -8,6 +8,10 @@
     {
       "source": "/api/:path*",
       "destination": "http://13.201.137.211:8080/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/"
     }
   ]
 }

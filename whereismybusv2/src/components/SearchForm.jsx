@@ -10,8 +10,8 @@ function StopSelector({ label, allStops, value, onChange }) {
     const handler = (e) => {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false);
     };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    document.addEventListener('pointerdown', handler);
+    return () => document.removeEventListener('pointerdown', handler);
   }, []);
 
   const filtered = query.trim() === ''
@@ -51,7 +51,7 @@ function StopSelector({ label, allStops, value, onChange }) {
               <li
                 key={s.id}
                 className={`stop-dropdown-item${String(s.id) === String(value) ? ' selected' : ''}`}
-                onMouseDown={() => handleSelect(s)}
+                onPointerDown={() => handleSelect(s)}
               >
                 {s.name}
               </li>
@@ -130,11 +130,11 @@ function SearchForm({ allStops, onSearch }) {
       <div className="search-card-title">Plan your journey</div>
       <form onSubmit={handleSubmit}>
         <div className="search-row">
-          <StopSelector key={sourceId} label="From" allStops={allStops} value={sourceId} onChange={setSourceId} />
+          <StopSelector key={`from-${sourceId}`} label="From" allStops={allStops} value={sourceId} onChange={setSourceId} />
           <div className="stop-divider">
             <button type="button" className="swap-btn" onClick={handleSwap} title="Swap">⇄</button>
           </div>
-          <StopSelector key={destinationId} label="To" allStops={allStops} value={destinationId} onChange={setDestinationId} />
+          <StopSelector key={`to-${destinationId}`} label="To" allStops={allStops} value={destinationId} onChange={setDestinationId} />
         </div>
 
         {/* ── Date Selector ── */}
